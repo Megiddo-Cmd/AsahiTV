@@ -1,0 +1,4 @@
+#%PAM-1.0
+# PAM service configuration for AsahiTV Shell lock screen authentication.
+@include common-auth
+@include common-account

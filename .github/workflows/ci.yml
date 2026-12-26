@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  remote-server:
+    name: Remote Server Tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: remote-server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: remote-server/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest pytest-asyncio
+
+      - name: Run pytest
+        run: python -m pytest tests/ -v
+
+  shell:
+    name: Qt 6 Shell Build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt 6 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config \
+            qt6-base-dev qt6-declarative-dev qt6-multimedia-dev \
+            libpam0g-dev libqrencode-dev \
+            qml6-module-qtquick qml6-module-qtquick-window \
+            qml6-module-qtquick-controls qml6-module-qtmultimedia
+
+      - name: Configure and build shell
+        run: |
+          cmake -S shell -B shell/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build shell/build -j"$(nproc)"
+
+  iso-check:
+    name: ISO Script Syntax & Dry Run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check shell syntax and dry-run
+        run: |
+          chmod +x iso/scripts/build-iso.sh iso/installer/install-to-disk.sh
+          bash -n iso/scripts/build-iso.sh
+          bash -n iso/installer/install-to-disk.sh
+          ./iso/scripts/build-iso.sh --dry-run

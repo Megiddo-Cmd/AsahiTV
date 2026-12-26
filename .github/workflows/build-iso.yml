@@ -1,0 +1,87 @@
+name: Build AsahiTV ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Ubuntu suite codename
+        required: false
+        default: noble
+        type: choice
+        options:
+          - noble
+          - jammy
+      arch:
+        description: Target architecture
+        required: false
+        default: amd64
+        type: choice
+        options:
+          - amd64
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    name: Build Live ISO (${{ inputs.suite || 'noble' }}/${{ inputs.arch || 'amd64' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install ISO build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin \
+            xorriso mtools rsync
+
+      - name: Build ISO
+        env:
+          SUITE: ${{ inputs.suite || 'noble' }}
+          ARCH: ${{ inputs.arch || 'amd64' }}
+        run: |
+          chmod +x iso/scripts/build-iso.sh iso/installer/install-to-disk.sh
+          sudo ./iso/scripts/build-iso.sh \
+            --suite "${SUITE}" \
+            --arch "${ARCH}" \
+            --output "iso/out/asahitv-${SUITE}-${ARCH}.iso" \
+            --clean
+
+      - name: Generate SHA-256 checksum
+        env:
+          SUITE: ${{ inputs.suite || 'noble' }}
+          ARCH: ${{ inputs.arch || 'amd64' }}
+        run: |
+          cd iso/out
+          sha256sum "asahitv-${SUITE}-${ARCH}.iso" > "asahitv-${SUITE}-${ARCH}.iso.sha256"
+          ls -lh
+          cat "asahitv-${SUITE}-${ARCH}.iso.sha256"
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: asahitv-iso-${{ inputs.suite || 'noble' }}-${{ inputs.arch || 'amd64' }}
+          path: |
+            iso/out/*.iso
+            iso/out/*.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            iso/out/*.iso
+            iso/out/*.sha256
+          generate_release_notes: true

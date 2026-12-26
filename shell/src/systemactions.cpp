@@ -23,9 +23,15 @@ void SystemActions::powerOff() { runDetached(QStringLiteral("systemctl"), {QStri
 void SystemActions::reboot() { runDetached(QStringLiteral("systemctl"), {QStringLiteral("reboot")}, this); }
 void SystemActions::suspend() { runDetached(QStringLiteral("systemctl"), {QStringLiteral("suspend")}, this); }
 void SystemActions::logout() {
-    if (!QProcess::startDetached(QStringLiteral("gnome-session-quit"), {QStringLiteral("--logout"), QStringLiteral("--no-prompt")}))
-        if (!QProcess::startDetached(QStringLiteral("loginctl"), {QStringLiteral("terminate-session"), QString::number(::getpid())}))
-            emit actionFailed(QStringLiteral("로그아웃을 시작할 수 없습니다."));
+    if (QProcess::startDetached(QStringLiteral("gnome-session-quit"), {QStringLiteral("--logout"), QStringLiteral("--no-prompt")}))
+        return;
+    const QString sessionId = qEnvironmentVariable("XDG_SESSION_ID");
+    if (!sessionId.isEmpty() && QProcess::startDetached(QStringLiteral("loginctl"), {QStringLiteral("terminate-session"), sessionId}))
+        return;
+    const QString user = userName();
+    if (!user.isEmpty() && QProcess::startDetached(QStringLiteral("loginctl"), {QStringLiteral("terminate-user"), user}))
+        return;
+    emit actionFailed(QStringLiteral("로그아웃을 시작할 수 없습니다."));
 }
 void SystemActions::openUrl(const QString &url) { QDesktopServices::openUrl(QUrl(url)); }
 void SystemActions::runCommand(const QString &program, const QStringList &args) { runDetached(program, args, this); }
@@ -167,7 +173,7 @@ bool SystemActions::wifiEnabled() const
 
 void SystemActions::setWifiEnabled(bool enabled)
 {
-    runDetached(QStringLiteral("nmcli"), {QStringLiteral("radio"), enabled ? QStringLiteral("wifi") : QStringLiteral("wifi"), enabled ? QStringLiteral("on") : QStringLiteral("off")}, this);
+    runDetached(QStringLiteral("nmcli"), {QStringLiteral("radio"), QStringLiteral("wifi"), enabled ? QStringLiteral("on") : QStringLiteral("off")}, this);
 }
 
 bool SystemActions::bluetoothEnabled() const
@@ -178,7 +184,7 @@ bool SystemActions::bluetoothEnabled() const
 
 void SystemActions::setBluetoothEnabled(bool enabled)
 {
-    runDetached(QStringLiteral("bluetoothctl"), {enabled ? QStringLiteral("power") : QStringLiteral("power"), enabled ? QStringLiteral("on") : QStringLiteral("off")}, this);
+    runDetached(QStringLiteral("bluetoothctl"), {QStringLiteral("power"), enabled ? QStringLiteral("on") : QStringLiteral("off")}, this);
 }
 
 int SystemActions::brightnessPercent() const

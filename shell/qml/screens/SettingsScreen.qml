@@ -47,10 +47,10 @@ Item {
 
     function activate(item) {
         switch (item.act) {
-        case "display": systemActions.openUrl("gnome-control-center display"); break;
-        case "audio": systemActions.openUrl("gnome-control-center sound"); break;
-        case "network": systemActions.openUrl("gnome-control-center network"); break;
-        case "bluetooth": systemActions.openUrl("gnome-control-center bluetooth"); break;
+        case "display": systemActions.runCommand("gnome-control-center", ["display"]); break;
+        case "audio": systemActions.runCommand("gnome-control-center", ["sound"]); break;
+        case "network": systemActions.runCommand("gnome-control-center", ["network"]); break;
+        case "bluetooth": systemActions.runCommand("gnome-control-center", ["bluetooth"]); break;
         case "wallpaper":
             Theme.wallpaperIndex = (Theme.wallpaperIndex + 1) % Theme.wallpapers.length;
             toastRequested("배경화면 프리셋 " + (Theme.wallpaperIndex + 1));

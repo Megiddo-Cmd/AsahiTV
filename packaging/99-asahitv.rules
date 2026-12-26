@@ -1,0 +1,4 @@
+# AsahiTV udev rules: allow input group access to /dev/uinput and video group
+# access to display backlight controls without running the shell as root.
+KERNEL=="uinput", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput"
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/bin/chgrp video /sys/class/backlight/%k/brightness", RUN+="/bin/chmod g+w /sys/class/backlight/%k/brightness"

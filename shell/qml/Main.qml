@@ -404,8 +404,18 @@ Window {
         }
         function onRemoteText(text) { win.routeText(text); }
         function onRemoteVolume(delta) {
-            if (win.screen === "media" && mediaScreen.setVolume) mediaScreen.setVolume(delta * 0.08);
-            else win.showToast("볼륨 " + (delta > 0 ? "▲" : "▼"));
+            if (win.screen === "media" && mediaScreen.setVolume) {
+                mediaScreen.setVolume(delta * 0.08);
+            } else {
+                var cur = systemActions.volumePercent();
+                if (cur >= 0) {
+                    var next = Math.max(0, Math.min(100, cur + Math.round(delta * 5)));
+                    systemActions.setVolumePercent(next);
+                    win.showToast("볼륨 " + next + "%");
+                } else {
+                    win.showToast("볼륨 " + (delta > 0 ? "▲" : "▼"));
+                }
+            }
         }
         function onPairingRequested(device) {
             if (win.screen !== "pairing") win.showScreen("pairing");
@@ -431,10 +441,27 @@ Window {
             if (screen === "media") mediaScreen.togglePlay(); else routeActivate();
             break;
         case "vol_up": case "volume_up":
-            if (screen === "media") mediaScreen.setVolume(0.08); else showToast("볼륨 ▲"); break;
+            if (screen === "media") mediaScreen.setVolume(0.08);
+            else {
+                var vu = systemActions.volumePercent();
+                if (vu >= 0) { var nv = Math.min(100, vu + 5); systemActions.setVolumePercent(nv); showToast("볼륨 " + nv + "%"); }
+                else showToast("볼륨 ▲");
+            }
+            break;
         case "vol_down": case "volume_down":
-            if (screen === "media") mediaScreen.setVolume(-0.08); else showToast("볼륨 ▼"); break;
-        case "mute": showToast("음소거 (미디어 센터에서 조절)"); break;
+            if (screen === "media") mediaScreen.setVolume(-0.08);
+            else {
+                var vd = systemActions.volumePercent();
+                if (vd >= 0) { var nd = Math.max(0, vd - 5); systemActions.setVolumePercent(nd); showToast("볼륨 " + nd + "%"); }
+                else showToast("볼륨 ▼");
+            }
+            break;
+        case "mute": {
+            var nextMuted = !systemActions.sinkMuted();
+            systemActions.setSinkMuted(nextMuted);
+            showToast(nextMuted ? "음소거 켜짐" : "음소거 해제");
+            break;
+        }
         case "pointer_mode": inputMode = "pointer"; showToast("터치패드 모드"); break;
         case "focus_mode": inputMode = "focus"; showToast("포커스 모드"); break;
         default: showToast("리모컨 키: " + key); break;
