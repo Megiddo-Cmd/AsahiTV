@@ -4,7 +4,6 @@
 # Base live boot & kernel
 linux-image-generic
 casper
-lupin-casper
 discover
 laptop-detect
 os-prober
