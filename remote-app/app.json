@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "AsahiTV Remote",
+    "slug": "asahitv-remote",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "asahitv",
+    "userInterfaceStyle": "dark",
+    "splash": { "resizeMode": "contain", "backgroundColor": "#04060c" },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.asahitv.remote",
+      "infoPlist": {
+        "NSCameraUsageDescription": "AsahiTV의 QR 페어링 코드를 스캔하기 위해 카메라를 사용합니다.",
+        "NSLocalNetworkUsageDescription": "같은 Wi-Fi 네트워크에서 AsahiTV와 연결하기 위해 로컬 네트워크를 사용합니다."
+      }
+    },
+    "android": {
+      "package": "com.asahitv.remote",
+      "permissions": ["CAMERA"],
+      "adaptiveIcon": { "backgroundColor": "#04060c" }
+    },
+    "plugins": ["expo-barcode-scanner", "expo-camera"]
+  }
+}

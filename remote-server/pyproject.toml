@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asahitv-remote-server"
+version = "1.0.0"
+description = "AsahiTV Remote Server — QR pairing + WebSocket remote control"
+requires-python = ">=3.10"
+dependencies = ["websockets>=12"]
+
+[project.scripts]
+asahitv-remote-server = "asahitv_remote.server:main"
+
+[tool.setuptools.packages.find]
+include = ["asahitv_remote*"]

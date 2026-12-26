@@ -1,0 +1,12 @@
+[Unit]
+Description=AsahiTV Remote Server
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m asahitv_remote.server --port 8765 --unix-socket /run/asahitv/remote.sock
+WorkingDirectory=/opt/asahitv/remote-server
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

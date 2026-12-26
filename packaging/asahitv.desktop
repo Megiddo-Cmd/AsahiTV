@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AsahiTV
+Comment=TV Shell for Ubuntu
+Exec=asahitv-shell
+Icon=asahitv
+Terminal=false
+Categories=System;
